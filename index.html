@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Балаган безумия — справочник</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14110e"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: справочник игрока — быстро, чётко, без лишнего
+   IDEA: внутриигровая лавка Доты — тёмный камень, золото
+   PICTURE: сам поиск и карточки предметов
+   COLOUR/TYPE: тёмно-бурый, золото, красный акцент; Cinzel + PT Sans
+   LAYOUT: заголовок, поле поиска, чипы, список карточек */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#14110e);--card:light-dark(#fffaf1,#1f1a15);--ink:light-dark(#22190f,#efe6d6);--mute:light-dark(#6d5f4c,#a99a83);--gold:light-dark(#9a6b10,#e0b04f);--red:light-dark(#a8261c,#e2574a);--line:light-dark(#e2d6c2,#3a3128)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px max(4vw,14px) 10px;border-bottom:1px solid var(--line)}
+h1{font:700 clamp(22px,4vw,34px)/1.1 Cinzel,serif;margin:0 0 4px;color:var(--gold)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+#q{width:100%;font-size:17px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+#q:focus{outline:none;border-color:var(--gold)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips button{flex:none;font:14px "PT Sans";padding:8px 12px;min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--gold);color:#1a130a;border-color:var(--gold);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.row select{font:14px "PT Sans";background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
+</style>
+<nav class="tabs"><button data-v="rel" class="on">Реликвии</button><button data-v="sv">Сувениры</button><button data-v="hero">Герои</button><button data-v="craft">Крафт</button><button data-v="tree">Древо</button><button data-v="boss">Боссы</button><button data-v="fav">★ Избранное</button></nav>
+<div id="vRel">
+<div class="top">
+<h1>Реликвии «Балагана безумия»</h1>
+<p class="sub">Ищи по названию, компоненту или эффекту. Подчёркнутый компонент — нажми, откроется его рецепт.</p>
+<input id="q" type="search" placeholder="Поиск…" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div class="row"><span id="cnt"></span><select id="sort"><option value="d">Дорогие сверху</option><option value="a">Дешёвые сверху</option><option value="n">По алфавиту</option></select></div>
+</div>
+<style>
+main{padding:14px max(4vw,14px) 40px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));max-width:1240px;margin:0 auto}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.nm{font:700 19px/1.2 "PT Sans";margin:0}
+.ru{color:var(--mute);font-size:13px}
+.hd{align-items:center}
+.ic{width:64px;height:48px;object-fit:cover;border-radius:6px;display:block;background:var(--line);flex:none}
+.ic.big{width:88px;height:66px;border:2px solid var(--gold)}
+.ph{display:block}
+.rec{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;margin:10px 0 6px}
+.cp{display:flex;flex-direction:column;align-items:center;width:72px;text-align:center;font-size:12px;line-height:1.2;gap:3px}
+.cp small{color:var(--gold);font-weight:700}
+.cp.lk{cursor:pointer}.cp.lk span{text-decoration:underline dotted;color:var(--gold)}
+.cp.res .ic{outline:2px solid var(--gold)}
+.op{align-self:center;margin-top:-18px;color:var(--mute);font-size:18px}
+.vt{font-size:13px;color:var(--mute);margin-top:4px}
+.it.mid{border-style:dashed}
+
+.pr{color:var(--gold);font-weight:700;white-space:nowrap}
+.rc{margin:8px 0;font-size:14px;color:var(--mute)}
+.rc b{color:var(--ink);font-weight:400}
+ul{margin:6px 0;padding-left:18px;font-size:15px}
+.ab{margin-top:8px;font-size:14.5px}
+.ab strong{color:var(--red)}
+.pool{margin-top:8px;font-size:13px;color:var(--mute)}
+mark{background:light-dark(#f7d98a,#6b5014);color:inherit;border-radius:3px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px}
+</style>
+<main id="list"></main>
+</div>
+<style>
+.tabs{display:flex;gap:6px;padding:10px max(4vw,14px) 0;background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font:700 15px "PT Sans";padding:10px;min-height:44px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--card);color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--gold);color:#1a130a;border-color:var(--gold)}
+#vSv{display:none}
+.svf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.svf select{font:15px "PT Sans";background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px;flex:1;min-width:140px}
+.kd{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
+.kd.ex{background:var(--red);color:#fff}
+.ds{white-space:pre-line;font-size:15px;margin:8px 0}
+.tg{font-size:12px;color:var(--mute)}
+.au{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:14px}
+.au b{color:var(--gold)}
+.au .mv{color:var(--mute);font-size:13px}
+.hs{font-size:12.5px;color:var(--mute);margin-top:6px}
+</style>
+<div id="vSv">
+<div class="top">
+<h1>Сувениры «Балагана»</h1>
+<p class="sub">176 сувениров: эксклюзивные (только для одного героя) и общие. Перевод описаний — мой, данные — midwaymadness.org. Нажми «Оригинал», чтобы увидеть английский текст.</p>
+<input id="sq" type="search" placeholder="Поиск: название, эффект, вампиризм, оглушение…" autocomplete="off">
+<div class="svf"><select id="sh"><option value="">Все герои</option></select><select id="sk"><option value="">Все типы</option><option value="exclusive">Только эксклюзивные</option><option value="shared">Только общие</option></select><select id="st"><option value="">Все эффекты</option></select></div>
+<div class="row"><span id="scnt"></span></div>
+</div>
+<main id="slist"></main>
+</div>
+<style>
+#vHero,#vCraft,#vTree,#vBoss,#vFav{display:none}
+.st{background:none;border:0;font-size:24px;line-height:1;color:var(--line);cursor:pointer;min-width:40px;min-height:40px;padding:0}
+.st.on{color:var(--gold)}
+.tier{font-size:14px;margin-top:8px}.tier b{display:inline-block;min-width:22px;text-align:center;border-radius:5px;color:#fff;padding:0 4px}
+.tA{background:#2e8b57}.tB{background:#b07d1a}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+.sec{margin:18px 0 8px;font:700 18px "PT Sans";color:var(--gold)}
+.mini{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.mini img,.mini .ph{width:48px;height:48px;border-radius:6px;flex:none;object-fit:cover}
+.mini h3{margin:0;font-size:16px}.mini p{margin:4px 0 0;font-size:14px;white-space:pre-line}
+.chipr{display:flex;flex-wrap:wrap;gap:6px}
+.mc{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:14px "PT Sans";cursor:pointer;min-height:38px}
+.mc img{width:30px;height:30px;border-radius:50%;object-fit:cover}.mc small{color:var(--gold);font-weight:700}
+.mc.own{border-color:var(--gold);background:light-dark(#fbefd2,#3a2d14)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold)}
+.hsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hsel select{font:16px "PT Sans";padding:8px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-width:200px}
+.btn{font:700 15px "PT Sans";padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1a130a;cursor:pointer}
+.btn.ghost{background:none;color:var(--gold)}
+.br{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.br h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sp{text-align:left;font:13px/1.3 "PT Sans";padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:56px}
+.sp b{color:var(--gold)}.sp.on{background:var(--gold);color:#1a130a;border-color:var(--gold)}.sp.on b{color:#1a130a}
+.sum{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.sum input{width:80px;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.over{color:var(--red);font-weight:700}
+.bs{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0}.bs b{color:var(--ink)}
+.mv{border-top:1px dashed var(--line);padding:8px 0}.mv h4{margin:0;font-size:15px}.mv p{margin:3px 0;font-size:14px}.mv .do{color:var(--gold)}
+table.df{width:100%;border-collapse:collapse;font-size:14px}table.df td,table.df th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+</style>
+<div id="vHero"><div class="wrap"><div class="hsel"><select id="hh"></select><button class="btn ghost" id="hgo">Все сувениры героя →</button></div><div id="hout"></div></div></div>
+<div id="vCraft"><div class="wrap"><p class="sub">Отмечай компоненты, которые у тебя уже есть, — справа видно, сколько золота не хватает до каждой реликвии. Повторное нажатие на твой компонент убирает его.</p>
+<div class="sec">Мои компоненты <button class="btn ghost" id="cclr" style="font-size:13px;min-height:34px;padding:4px 10px">Очистить</button></div><div class="chipr" id="cown"></div>
+<input id="cq" type="search" placeholder="Найти компонент: Sange, Reaver, Kaya…" autocomplete="off" style="width:100%;font-size:16px;padding:10px;margin-top:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)">
+<div class="chipr" id="cpick" style="margin-top:8px"></div>
+<div class="sec">Что можно собрать</div><div id="cres"></div><p class="pool">Цены компонентов — по данным midwaymadness.org.</p></div></div>
+<div id="vTree"><div class="wrap"><div class="sum">Очков: <b id="tsp">0</b> из <input id="tcap" type="number" min="0" max="200" value="80"><span id="tmsg"></span><button class="btn ghost" id="tclr" style="min-height:36px;padding:4px 10px">Сбросить</button></div>
+<p class="sub">Нажимай на шаги: ветка покупается по порядку. Всё дерево стоит 146 очков. Сброс в игре бесплатный.</p><div id="tout"></div><div class="sec">Итого бонусов</div><div id="ttot" class="br"></div></div></div>
+<div id="vBoss"><div class="wrap" id="bout"></div></div>
+<div id="vFav"><div class="wrap" id="fout"></div></div>
+<p style="text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px">Данные — со скриншотов гайда в Steam. Где «нет данных» — на скрине не было видно.</p>
+<script>
+{
+const D=[
+{n:"Keen Optic",ru:"зоркая оптика",g:1,p:515,t:["интеллект","мана"],r:["Sage's Mask 175","Mantle of Intelligence 140","Рецепт 200"],s:["+1,4 к восстановлению маны","+5 к интеллекту","+85 к дальности способностей с выбором цели"],a:[],pool:"13 из 29"},
+{n:"Broom Handle",ru:"рукоять метлы",g:1,p:600,t:["ближний","броня"],r:["Quelling Blade 100","Ring of Protection 175","Рецепт 325"],s:["+10 к урону от атак","+4 к броне","+50 к дальности атаки (ближний бой)"],a:[],pool:"8 из 29"},
+{n:"Fairy's Trinket",ru:"безделушка феи",g:1,p:850,t:["интеллект","магия"],r:["Fluffy Hat 250","Mantle of Intelligence 140","Рецепт 460"],s:["+175 к здоровью","+5 к интеллекту","+5% к урону от заклинаний","−5% к расходу маны на заклинания"],a:[],pool:"23 из 29"},
+{n:"Pelt of the Old Wolf",ru:"шкура старого волка",g:1,p:1700,t:["уклонение","броня"],r:["Wind Lace 225","Ring of Protection 175","Talisman of Evasion 1300"],s:[],a:[],pool:"нет данных"},
+{n:"Vampire Fangs",ru:"клыки вампира",g:1,p:1850,t:["вампиризм"],r:["Morbid Mask 900","Voodoo Mask 650","Рецепт 300"],s:["+16% к вампиризму от атак","+12% к вампиризму от заклинаний"],a:[],pool:"26 из 29"},
+{n:"Quickening Charm",ru:"амулет ускорения",g:1,p:2000,t:["перезарядка"],r:["Perseverance 1400","Рецепт 600"],s:["+7,5 к восстановлению здоровья","+ восстановление маны (не видно)"],a:[],pool:"нет данных"},
+{n:"Vambrace",ru:"наруч",g:1,p:2000,t:["атрибуты"],r:["Bracer 505","Bracer 505","Рецепт 990"],v:[["Null Talisman 505","Null Talisman 505","Рецепт 990"],["Wraith Band 505","Wraith Band 505","Рецепт 990"]],s:["+15 к выбранному атрибуту","+10 к каждому из двух остальных"],a:[["Switch Attributes (актив)","Переключает основной атрибут и его бонус."]],pool:"нет данных"},
+{n:"Enchanted Quiver",ru:"зачарованный колчан",g:1,p:2700,t:["дальний","интеллект"],r:["Broadsword 1000","Staff of Wizardry 1000","Рецепт 700"],s:["+16 к урону от атак","+12 к интеллекту","+85 к дальности атаки (дальний бой)"],a:[["Certain Strike (пассив)","Раз в 4 сек. следующая атака гарантированно попадает и наносит +275 магического урона; у дальников её дальность ещё +385."]],pool:"12 из 29"},
+{n:"Necronomicon I",ru:"некрономикон 1",g:1,p:2700,t:["призыв","интеллект"],r:["Staff of Wizardry 1000","Belt of Strength 450","Рецепт 1250"],s:["+8 к силе","+16 к интеллекту"],a:[["Demonic Summoning (актив)","Призывает на 60 сек. воина и лучника I уровня. Мана 100, перезарядка 30 сек."],["Воин","800 HP (остальное не видно на скрине)."]],pool:"16 из 29"},
+{n:"Necronomicon II",ru:"некрономикон 2",g:1,p:3950,t:["призыв","сила","интеллект"],r:["Necronomicon I 2700","Рецепт 1250"],s:["+14 к силе","+22 к интеллекту"],a:[["Demonic Summoning (актив)","Призывает на 60 сек. воина и лучника II уровня. Мана 125, перезарядка 30 сек."],["Воин","1200 HP, 45 урона. Каждая атака сжигает 40 маны. Убивший получает 700 магического урона."],["Лучник","1200 HP, 57 урона. Аура: скорость атаки и передвижения союзникам (+7 к скорости), радиус 1200."]],pool:"нет данных"},
+{n:"Grove Bow",ru:"лук рощи",p:2000,t:["ловкость","дальний"],r:["Blitz Knuckles 1000","Band of Elvenskin 450","Sage's Mask 175","Рецепт 375"],s:["+55 к скорости атаки","+75 к дальности атаки (дальний бой)","+6 к ловкости","+0,7 к восстановлению маны"],a:[["Magic Bow (пассив)","Атаки снижают сопротивление магии цели на 20% на 6 сек."]],pool:"неизвестен, возможно нет в пуле"},
+{n:"Imp Claw",ru:"коготь импа",p:2300,t:["крит"],r:["Claymore 1350","Blades of Attack 450","Рецепт 500"],s:["+45 к урону"],a:[["Critical Strike (пассив)","Следующая атака героя — крит 185% обычного урона."]],pool:"неизвестен, возможно нет в пуле"},
+{n:"Minotaur Horn",ru:"рог минотавра",p:3925,t:["сила","контроль"],r:["Sange 2000","Vanguard 1700","Wind Lace 225"],s:["+20 к силе","+350 к здоровью","+6 к восстановлению здоровья","+25 к скорости передвижения","+25% к сопротивлению замедлениям"],a:[["Stampede (актив)","Рывок к врагу с +900 к скорости, оглушение цели на 1,5 сек. Враги на пути отбрасываются и получают магический урон 25% от скорости героя. Во время рывка и 3 сек. после — невосприимчивость к отрицательным эффектам."]],pool:"8 из 29"},
+{n:"Khanda",ru:"ханда",p:4600,t:["атрибуты","магия"],r:["Phylactery","Crystalys"],s:["+6 ко всем атрибутам","+32 к урону","+5,5 к восстановлению здоровья","+2,25 к восстановлению маны"],a:[["Empower Spell (пассив)","Заклинание по одной цели наносит доп. 150 + 60% урона атаки магическим уроном. Часть от атаки с шансом 30% наносит двойной урон."]],pool:"6 из 29"},
+{n:"Timeless Relic",ru:"вечная реликвия",p:4650,t:["магия"],r:["Fairy's Trinket 850","Mystic Staff 2800","Рецепт 1000"],s:[],a:[],pool:"нет данных"},
+{n:"Prince's Knife",ru:"нож принца",p:4700,t:["контроль","магия"],r:["Falcon Blade 1125","Mage Slayer 2825","Рецепт 750"],s:["+200 к здоровью","+18% к сопротивлению магии","+5,5 к восстановлению здоровья","+4,3 к восстановлению маны","+26 к урону"],a:[["Hex (пассив)","Следующая атака превращает цель на 1,5 сек. (действует на нескольких врагов сразу). Невосприимчивые к контролю получают 200 магического урона."],["Mage Slayer (пассив)","Атаки поджигают цель на 3 сек.: 35 магического урона в секунду."]],pool:"9 из 29"},
+{n:"Force Boots",ru:"сапоги форс",p:4800,t:["сапоги","интеллект","мана"],r:["Boots of Speed 500","Force Staff 2200","Aether Lens 2100"],s:["+115 к скорости передвижения","+30 к восстановлению здоровья","+175 к здоровью","+10 к интеллекту","+300 к мане","+2,5 к восстановлению маны"],a:[["Force (актив)","Толкает цель на 750 в сторону взгляда. На союзнике ещё и развеивает отрицательные эффекты."],["Aether (пассив)","+200 к дальности способностей и предметов."]],pool:"15 из 29"},
+{n:"Paladin Sword",ru:"меч паладина",p:4850,t:["сила","вампиризм"],r:["Sange 2000","Vampire Fangs 1850","Рецепт 1000"],s:["+45 к урону от атак","+20 к силе","+30% к сопротивлению замедлениям","+15% к пополнению здоровья","+20% к вампиризму от атак","+10% к вампиризму от заклинаний"],a:[],pool:"26 из 29"},
+{n:"Havoc Hammer",ru:"молот хаоса",p:5300,t:["сила"],r:["Reaver 2800","Chasm Stone","Mithril Hammer"],s:[],a:[],pool:"нет данных"},
+{n:"Spell Prism",ru:"призма заклинаний",p:5400,t:["атрибуты","мана","перезарядка"],r:["Quickening Charm 2000","Ultimate Orb 2800","Рецепт 600"],s:["+15 ко всем атрибутам","+8 к восстановлению здоровья","+4 к восстановлению маны"],a:[["Cooldown Reduction (пассив)","Перезарядка способностей и предметов −20%. Складывается с Octarine Core."]],pool:"29 из 29 — всем"},
+{n:"Treads of Ermacor",ru:"сапоги эрмакора",p:5400,t:["сапоги","атрибуты"],r:["Power Treads 1400","Vambrace 2000","Рецепт 2000"],s:["+70 к скорости передвижения","+30 к скорости атаки","+12 ко всем атрибутам","+30 к выбранному атрибуту (переключается)"],a:[["Примечание","Бонус к скорости от нескольких пар сапог не складывается."]],pool:"19 из 29"},
+{n:"Wand of the Brine",ru:"жезл рассола",p:5400,t:["магия","интеллект"],r:["Mystic Staff 2800","Kaya 2000","Рецепт 600"],s:[],a:[],pool:"нет данных"},
+{n:"Telescope",ru:"телескоп",p:5415,t:["дальность"],r:["Keen Optic 515","Aether Lens 2100","Ultimate Orb 2800"],s:[],a:[],pool:"нет данных"},
+{n:"Elven Tunic",ru:"эльфийская туника",p:5500,t:["уклонение","ловкость"],r:["Pelt of the Old Wolf 1700","Hyperstone 2000","Talisman of Evasion 1300","Рецепт 500"],s:["+6 к броне","+30 к скорости передвижения","+30% к уклонению","+60 к скорости атаки"],a:[["Примечание","С нуля нужны два Talisman of Evasion: один в Pelt of the Old Wolf, второй в саму тунику."]],pool:"13 из 29"},
+{n:"Giant's Ring",ru:"кольцо великана",p:5700,t:["сила"],r:["Ring of Health 700","Reaver 2800","Ogre Axe 1000","Рецепт 1200"],s:["+40 к силе","+5 к восстановлению здоровья"],a:[["Giant's Foot (пассив)","Герой увеличивается и проходит сквозь существ. Враги под ногами каждую секунду получают магический урон = 100% силы."]],pool:"14 из 29"},
+{n:"Slippers of the Abyss",ru:"тапки бездны",p:5850,t:["сапоги","уклонение","вампиризм"],r:["Phase Boots 1500","Mask of Madness 1900","Talisman of Evasion 1300","Рецепт 1150"],s:["+65 к скорости передвижения","+50 к урону (ближний) / +25 (дальний)","+6 к броне","+25% к вампиризму от атак","+20% к уклонению"],a:[["Aqueous Rush (актив)","Проход сквозь существ и +110 к скорости атаки. Ближний бой: +30% скорости и +30% сопр. замедлениям; дальний: +15% / +15%."]],pool:"16 из 29"},
+{n:"Trickster Cloak",ru:"плащ трикстера",p:5925,t:["броня","невидимость","поддержка"],r:["Solar Crest 2575","Glimmer Cape 2150","Рецепт 1200"],s:["+10 к броне","+35 к скорости передвижения","+25% к сопротивлению магии","+225 к здоровью","+225 к мане"],a:[["Glimmering Crest (актив)","На 7 сек. владелец и союзник: +5,5 брони, +60 скорости атаки, +25% скорости, барьер на 550 урона. Через 0,5 сек. оба невидимы и +20 к скорости. Можно применять во время поддержания способности."]],pool:"14 из 29"},
+{n:"Watcher's Gaze",ru:"взгляд стража",p:5975,t:["броня","контроль","физ урон"],r:["Desolator 3500","Helm of Iron Will 975","Рецепт 1500"],s:["+80 к урону от атак","+8 к броне","+8 к восстановлению здоровья"],a:[["Stone Gaze (актив)","Окаменяет врагов в конусе перед героем на 4 сек.; они получают на 25% больше физического урона."]],pool:"10 из 29"},
+{n:"Necronomicon III",ru:"некрономикон",p:5200,t:["сила","интеллект","призыв"],r:["Necronomicon II 3950","Рецепт 1250"],s:["+20 к силе","+28 к интеллекту"],a:[["Demonic Summoning (актив)","Призывает на 60 сек. воина и лучника III уровня. Мана 150, перезарядка 30 сек."],["Воин","1600 HP, 65 урона. Каждая атака сжигает 50 маны. Убивший получает 800 магического урона. Видит невидимых."],["Лучник","1600 HP, 75 урона. Аура: скорость атаки и передвижения союзникам (+9 к скорости), радиус 1200."]],pool:"нет данных"},
+{n:"Ballista",ru:"баллиста",p:6400,t:["ловкость","дальний","атрибуты"],r:["Enchanted Quiver 2700","Dragon Lance 1900","Рецепт 1800"],s:["+15 к урону от атак","+15 к ловкости","+10 к силе","+10 к интеллекту","+400 к дальности атаки (дальний бой)"],a:[["Certain Strike (пассив)","Усиленная атака попадает гарантированно и наносит +250 магического урона; у дальников её дальность ещё +350."],["Siege Shot (пассив)","Каждая атака отбрасывает цель на 50 и наносит +65 магического урона."]],pool:"12 из 29"},
+{n:"Book of the Dead",ru:"книга мёртвых",p:6450,t:["сила","интеллект","призыв"],r:["Necronomicon III 5200","Рецепт 1250"],s:["+35 к силе","+45 к интеллекту"],a:[["Greater Demonic Summoning (актив)","Призывает на 65 сек. двух воинов и двух лучников. Мана 150, перезарядка 30 сек."],["Воин","Каждой атакой сжигает ману. Убивший получает магический урон."],["Лучник","Аура скорости передвижения союзникам. Может развеять врага (слабое развеивание) и замедлить."]],pool:"16 из 29"},
+{n:"Penta-Edged Sword",ru:"пятигранный меч",p:6500,t:["ближний","броня","контроль"],r:["Broom Handle 600","Broadsword 1000","Sacred Relic 3400","Рецепт 1500"],s:["+87 к урону от атак","+7 к броне","+100 к дальности атаки (ближний бой)"],a:[["Maiming Strike (пассив)","Следующая атака — крит 185%. Цель на 3 сек.: −40% скорости передвижения и −60 скорости атаки."]],pool:"8 из 29"},
+{n:"Trident",ru:"трезубец",p:7000,t:["атрибуты"],r:["Kaya 2000","Sange 2000","Yasha 2000","Рецепт 1000"],v:[["Kaya and Sange 4000","Yasha 2000","Рецепт 1000"],["Sange and Yasha 4000","Kaya 2000","Рецепт 1000"],["Yasha and Kaya 4000","Sange 2000","Рецепт 1000"]],s:[],a:[["Сборка","Если два меча уже объединены — добавь третий. Рецепт в любом варианте 1000."]],pool:"нет данных"},
+{n:"Devil's Will",ru:"воля дьявола",p:8500,t:["атрибуты","магия","мана"],r:["Dagon V 7400","Рецепт 1100"],s:["+11 ко всем атрибутам","+250 к здоровью","+475 к мане","+210 к дальности заклинаний"],a:[["Energy Burst (актив)","900 магического урона по выбранному врагу."],["Profane Power (пассив)","Добивай капитанов Energy Burst: каждый уровень навсегда +100 урона и +30 дальности. Каждый следующий уровень требует на одно добивание больше."]],pool:"8 из 29"}
+];
+const CH=["промежуточные","итоговые","сапоги","сила","ловкость","интеллект","атрибуты","уклонение","вампиризм","броня","контроль","магия","призыв","ближний","дальний","мана"];
+let tag="",q="",I={};fetch('icons.json').then(r=>r.json()).then(j=>{I=j;render()}).catch(()=>{});
+const parse=x=>{const m=x.match(/^(.*?)\s+(\d[\d ]*)$/);return m?[m[1],m[2]]:[x,''];};
+const ico=(n,c='')=>I[n]?`<img class="ic ${c}" alt="" src="${I[n]}">`:`<span class="ic ph ${c}"></span>`;
+const names=new Set(D.map(d=>d.n));
+const tile=x=>{const[n,p]=parse(x);const lk=names.has(n);return `<div class="cp${lk?' lk':''}"${lk?` data-go="${esc(n)}"`:''}>${ico(n)}<span>${hl(n)}</span>${p?`<small>${p}</small>`:''}</div>`};
+const recipe=(r,d)=>`<div class="rec">${r.map(tile).join('<b class="op">+</b>')}<b class="op">=</b><div class="cp res">${ico(d.n)}<span>${esc(d.n)}</span></div></div>`;const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hl=s=>{s=esc(s);if(!q)return s;const re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");return s.replace(re,"<mark>$1</mark>")};
+const txt=d=>[d.n,d.ru,...d.t,...d.r,...(d.v||[]).flat(),d.g?"промежуточные":"итоговые",...d.s,...d.a.flat(),d.pool,String(d.p)].join(" ").toLowerCase();
+$("chips").innerHTML=['<button data-t="" class="on">Все</button>',...CH.map(c=>`<button data-t="${c}">${c[0].toUpperCase()+c.slice(1)}</button>`)].join("");
+const star=k=>`<button class="st${(window.FAV||new Set()).has(k)?" on":""}" data-fav="${esc(k)}" aria-label="В избранное">★</button>`;
+const relExtra=d=>{const E=window.EX;if(!E)return"";const r=E.R[d.n];if(!r)return"";const HN=Object.fromEntries(E.H.map(h=>[h[0],h[1]]));
+return `<div class="tier">Приоритет <b class="t${r.tier}">${r.tier}</b> — ${esc(r.note)}</div>${r.c!==d.p?`<div class="pool">По данным midwaymadness.org цена: ${r.c.toLocaleString("ru")}</div>`:""}<div class="pool">Герои (${r.h.length}): ${r.h.map(h=>esc(HN[h]||h)).join(", ")}</div>`};
+const render=()=>{
+ const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+ let L=D.filter(d=>(!tag||(tag==='промежуточные'?d.g:tag==='итоговые'?!d.g:d.t.includes(tag)))&&words.every(w=>txt(d).includes(w)));
+ const so=$("sort").value;L.sort(so==="a"?(a,b)=>a.p-b.p:so==="n"?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.p-a.p);
+ $("cnt").textContent="Найдено: "+L.length+" из "+D.length;
+ const qq=words[0]||"";const old=q;q=qq;
+ $("list").innerHTML=L.length?L.map(d=>`<article class="it${d.g?" mid":""}"><div class="hd">${ico(d.n,"big")}<div style="flex:1"><h2 class="nm">${hl(d.n)}</h2><span class="ru">${hl(d.ru)}</span></div><span class="pr">${d.p.toLocaleString("ru")}</span>${star("r:"+d.n)}</div>
+ ${d.r.length?recipe(d.r,d):'<div class="rc">Сборка: нет данных</div>'}${(d.v||[]).map((v,i)=>`<div class="vt">или вариант ${i+2}:</div>`+recipe(v,d)).join("")}
+ ${d.s.length?`<ul>${d.s.map(x=>`<li>${hl(x)}</li>`).join("")}</ul>`:'<div class="rc">Статы: нет данных</div>'}
+ ${d.a.map(([h,b])=>`<div class="ab"><strong>${hl(h)}:</strong> ${hl(b)}</div>`).join("")}
+ ${relExtra(d)}<div class="pool">${d.g?"Промежуточная · ":""}Пул героев: ${hl(d.pool)}</div></article>`).join(""):'<div class="empty">Ничего не найдено</div>';
+ q=old;
+};
+$("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+$("sort").addEventListener("change",render);
+$("list").addEventListener("click",e=>{const c=e.target.closest("[data-go]");if(!c)return;const v=c.dataset.go;$("q").value=v;q=v;tag="";for(const x of $("chips").children)x.classList.toggle("on",!x.dataset.t);render();window.scrollTo({top:0,behavior:"smooth"})});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tag=b.dataset.t;for(const x of $("chips").children)x.classList.toggle("on",x===b);render()});
+window.relRender=render;window.RELD=D;render();
+}
+
+{
+const TG={Damage:"Урон",Attack:"Атака",Survival:"Выживание",Spell:"Заклинания",Area:"Область",Control:"Контроль",Mobility:"Мобильность",Stats:"Статы",Combat:"Бой",Summon:"Призыв",Cooldown:"Перезарядка",Transform:"Превращение",Economy:"Экономика"};
+const RK={common:"обычн.",uncommon:"необычн.",rare:"редк.",legendary:"легенд."},RO=["common","uncommon","rare","legendary"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null,HN={};
+const star=k=>`<button class="st${(window.FAV||new Set()).has(k)?" on":""}" data-fav="${esc(k)}" aria-label="В избранное">★</button>`;
+const VS={rel:"vRel",sv:"vSv",hero:"vHero",craft:"vCraft",tree:"vTree",boss:"vBoss",fav:"vFav"};
+const views=v=>{if(!VS[v])v="rel";for(const[k,id]of Object.entries(VS))$(id).style.display=k===v?"block":"none";for(const b of document.querySelectorAll(".tabs button"))b.classList.toggle("on",b.dataset.v===v);if(!S&&v!=="rel")load();window.curView=v;if(window.drawView)window.drawView(v);try{localStorage.setItem("tab",v)}catch(e){}};
+window.showSv=h=>{views("sv");const go=()=>{$("sh").value=h;draw()};S?go():setTimeout(go,600)};
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)views(b.dataset.v)});
+function load(){$("slist").innerHTML='<div class="empty">Загрузка…</div>';fetch("sv.json").then(r=>r.json()).then(j=>{S=j;for(const[id,n]of S.H)HN[id]=n;
+$("sh").innerHTML+=S.H.slice().sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n,p])=>`<option value="${esc(id)}">${esc(n)}${p>1?" (скоро)":""}</option>`).join("");
+$("st").innerHTML+=Object.entries(TG).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+try{const h=localStorage.getItem("svh");if(h)$("sh").value=h}catch(e){}
+window.SV=S;draw();if(window.drawView)window.drawView(window.curView)}).catch(()=>{$("slist").innerHTML='<div class="empty">Не удалось загрузить</div>'})}
+const txt=i=>[i.n,i.d,...i.t,i.en||"",...i.t.map(t=>TG[t]||""),...i.h.map(h=>HN[h]||h),...i.g.flatMap(g=>[g.l,...g.m.map(m=>m[0])])].join(" ").toLowerCase();
+function draw(){if(!S)return;const q=$("sq").value.toLowerCase().split(/\s+/).filter(Boolean),h=$("sh").value,k=$("sk").value,t=$("st").value;
+const L=S.I.filter(i=>(!h||i.h.includes(h))&&(!k||i.k===k)&&(!t||i.t.includes(t))&&q.every(w=>txt(i).includes(w))).sort((a,b)=>(a.k===b.k?0:a.k==="exclusive"?-1:1)||a.n.localeCompare(b.n));
+$("scnt").textContent="Найдено: "+L.length+" из "+S.I.length;
+$("slist").innerHTML=L.length?L.map(i=>{const img=S.ic[i.a];const ex=i.k==="exclusive";
+return `<article class="it"><div class="hd">${img?`<img class="ic big" style="width:64px;height:64px" alt="" src="${img}">`:'<span class="ic big ph" style="width:64px;height:64px"></span>'}<div style="flex:1"><h2 class="nm">${esc(i.n)}</h2><span class="tg">${i.t.map(x=>esc(TG[x]||x)).join(" · ")}</span></div><span class="kd${ex?" ex":""}">${ex?"Эксклюзив":"Общий"}</span>${star("s:"+i.s)}</div>
+<div class="ds">${esc(i.d)}</div><details class="tg"><summary>Оригинал (EN)</summary>${esc(i.en)}</details>
+${i.g.map(g=>`<div class="au"><b>✦ ${esc(g.l)}</b> <span class="mv">(${g.r.map(r=>RK[r]||r).join(", ")})</span>${g.m.map(m=>`<div class="mv">${esc(m[0])}: ${m[1].map((v,j)=>v==="—"?"":`${RK[RO[j]]} ${esc(v)}`).filter(Boolean).join(" · ")}</div>`).join("")}</div>`).join("")}
+<div class="hs">${ex?"Герой: ":"Доступен: "}${i.h.length>=28?"всем героям":i.h.map(x=>esc(HN[x]||x)).join(", ")}</div></article>`}).join(""):'<div class="empty">Ничего не найдено</div>'}
+for(const id of["sq","sh","sk","st"])$(id).addEventListener(id==="sq"?"input":"change",()=>{if(id==="sh")try{localStorage.setItem("svh",$("sh").value)}catch(e){};draw()});
+let st="rel";try{st=localStorage.getItem("tab")||"rel"}catch(e){}views(st);
+}
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let E=null;window.FAV=new Set(ls("fav")||[]);
+let own=ls("own")||[];let tree=ls("tree")||{};
+const im=(src,c="")=>src?`<img class="${c}" alt="" src="${src}">`:`<span class="ph ${c}"></span>`;
+fetch("ex.json").then(r=>r.json()).then(j=>{E=window.EX=j;
+ $("hh").innerHTML=E.H.slice().sort((a,b)=>a[1].localeCompare(b[1])).map(h=>`<option value="${esc(h[0])}">${esc(h[1])}${h[2]?" (2-я глава)":""}</option>`).join("");
+ const sh=ls("svh");if(sh)$("hh").value=JSON.parse(JSON.stringify(sh));
+ try{const h=localStorage.getItem("svh");if(h)$("hh").value=h}catch(e){}
+ window.relRender&&window.relRender();window.drawView&&window.drawView(window.curView)}).catch(()=>{});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b)return;const k=b.dataset.fav;FAV.has(k)?FAV.delete(k):FAV.add(k);ls("fav",[...FAV]);for(const x of document.querySelectorAll(`[data-fav="${CSS.escape(k)}"]`))x.classList.toggle("on",FAV.has(k));if(window.curView==="fav")drawFav()});
+const HN=()=>Object.fromEntries(E.H.map(h=>[h[0],h[1]]));
+const relIc=n=>E&&E.IC[n];
+/* HERO */
+function drawHero(){const h=$("hh").value;const S=window.SV;const N=HN();
+ const rel=Object.entries(E.R).filter(([n,r])=>r.h.includes(h)).sort((a,b)=>a[1].tier.localeCompare(b[1].tier)||a[0].localeCompare(b[0]));
+ let o=`<div class="mini" style="align-items:center">${im(E.HI[h])}<div><h3>${esc(N[h])}</h3><p>Реликвий в пуле: ${rel.length}${S?` · сувениров: ${S.I.filter(i=>i.h.includes(h)).length}`:""}</p></div></div>`;
+ o+=`<div class="sec">Эксклюзивные сувениры</div>`;
+ o+=S?S.I.filter(i=>i.k==="exclusive"&&i.h.includes(h)).map(i=>`<div class="mini">${im(S.ic[i.a])}<div style="flex:1"><h3>${esc(i.n)}</h3><p>${esc(i.d)}</p></div><button class="st${FAV.has("s:"+i.s)?" on":""}" data-fav="s:${esc(i.s)}">★</button></div>`).join(""):'<p class="pool">Загрузка сувениров…</p>';
+ o+=`<div class="sec">Реликвии, которые ему выпадают</div><div class="chipr">${rel.map(([n,r])=>`<span class="mc" data-rel="${esc(n)}">${im(relIc(n))}${esc(n)} <b class="t${r.tier}" style="border-radius:5px;color:#fff;padding:0 5px">${r.tier}</b></span>`).join("")}</div>`;
+ $("hout").innerHTML=o}
+$("hh").addEventListener("change",()=>{try{localStorage.setItem("svh",$("hh").value)}catch(e){}drawHero()});
+$("hgo").addEventListener("click",()=>window.showSv($("hh").value));
+$("hout").addEventListener("click",e=>{const c=e.target.closest("[data-rel]");if(!c)return;openRel(c.dataset.rel)});
+function openRel(n){const q=document.getElementById("q");q.value=n;q.dispatchEvent(new Event("input"));document.querySelector('.tabs button[data-v="rel"]').click();window.scrollTo(0,0)}
+/* CRAFT */
+const ID=()=>Object.fromEntries(Object.entries(E.M).map(([id,m])=>[m[0],id]));
+function need(id,pool,used,depth=0){if(pool[id]>0){pool[id]--;used.push(id);return 0}const m=E.M[id];if(!m||depth>8)return 0;if(!m[2].length)return m[1];
+ let best=null;for(const[ing,rc]of m[2]){const p={...pool},u=[];let c=rc;for(const g of ing)c+=need(g,p,u,depth+1);if(!best||c<best[0])best=[c,p,u]}
+ Object.assign(pool,best[1]);for(const k in pool)if(!(k in best[1]))delete pool[k];used.push(...best[2]);return best[0]}
+function targets(){const R=Object.entries(E.R).map(([n,r])=>[n,r.s]);return [...R,["Grove Bow","grove-bow"],["Imp Claw","imp-claw"]]}
+function drawCraft(){const cnt={};for(const x of own)cnt[x]=(cnt[x]||0)+1;
+ $("cown").innerHTML=own.length?Object.entries(cnt).map(([id,c])=>`<span class="mc own" data-rm="${esc(id)}">${im(E.IC[E.M[id][0]])}${esc(E.M[id][0])}${c>1?` ×${c}`:""}</span>`).join(""):'<span class="pool">Пока ничего — найди компонент ниже и нажми на него.</span>';
+ const q=$("cq").value.toLowerCase().trim();
+ const L=Object.entries(E.M).filter(([id,m])=>!q||m[0].toLowerCase().includes(q)).sort((a,b)=>a[1][1]-b[1][1]).slice(0,q?40:24);
+ $("cpick").innerHTML=L.map(([id,m])=>`<span class="mc" data-add="${esc(id)}">${im(E.IC[m[0]])}${esc(m[0])} <small>${m[1]}</small></span>`).join("")+(q?"":'<span class="pool">…набери название, чтобы найти остальные</span>');
+ const res=targets().map(([n,id])=>{const pool={...cnt},used=[];const left=need(id,pool,used);const full=E.M[id]?E.M[id][1]:0;return{n,id,left,full,used}}).sort((a,b)=>(b.used.length?1:0)-(a.used.length?1:0)||a.left-b.left);
+ $("cres").innerHTML=res.map(r=>{const pct=r.full?Math.round(100*(1-r.left/r.full)):0;return `<div class="mini" data-rel="${esc(r.n)}" style="cursor:pointer">${im(relIc(r.n)||E.IC[r.n])}<div style="flex:1"><h3>${esc(r.n)}</h3><p>${r.left?`Не хватает <b>${r.left.toLocaleString("ru")}</b> из ${r.full.toLocaleString("ru")}`:"<b>Можно собрать!</b>"}${r.used.length?` · идёт в дело: ${[...new Set(r.used)].map(u=>esc(E.M[u][0])).join(", ")}`:""}</p><div class="bar"><i style="width:${pct}%"></i></div></div></div>`}).join("")}
+$("cq").addEventListener("input",drawCraft);
+$("vCraft").addEventListener("click",e=>{const a=e.target.closest("[data-add]"),r=e.target.closest("[data-rm]"),rl=e.target.closest("[data-rel]");
+ if(a){own.push(a.dataset.add)}else if(r){const i=own.lastIndexOf(r.dataset.rm);if(i>=0)own.splice(i,1)}else if(rl){openRel(rl.dataset.rel);return}else return;ls("own",own);drawCraft()});
+$("cclr").addEventListener("click",()=>{own=[];ls("own",own);drawCraft()});
+/* TREE */
+function drawTree(){const cap=+$("tcap").value||0;let sp=0;const tot=[];
+ $("tout").innerHTML=E.T.map(([id,name,steps])=>{const k=tree[id]||0;let bc=0;steps.forEach((s,i)=>{if(i<k){bc+=s[0];tot.push(s[1])}});sp+=bc;
+  return `<div class="br"><h3>${esc(name)} <span class="pool">${bc} / ${steps.reduce((a,s)=>a+s[0],0)} очк.</span></h3><div class="steps">${steps.map((s,i)=>`<button class="sp${i<k?" on":""}" data-b="${id}" data-i="${i}"><b>${i+1}. ${s[0]} очк.</b><br>${esc(s[1])}</button>`).join("")}</div></div>`}).join("");
+ $("tsp").textContent=sp;$("tmsg").innerHTML=sp>cap?`<span class="over">Перебор на ${sp-cap}</span>`:`<span class="pool">свободно ${cap-sp}</span>`;
+ $("ttot").innerHTML=tot.length?tot.map(t=>`<div>• ${esc(t)}</div>`).join(""):'<span class="pool">Ничего не выбрано</span>'}
+$("tout").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;const id=b.dataset.b,i=+b.dataset.i;tree[id]=(tree[id]||0)===i+1?i:i+1;ls("tree",tree);drawTree()});
+$("tcap").addEventListener("input",()=>{ls("tcap",$("tcap").value);drawTree()});
+{const c=ls("tcap");if(c)$("tcap").value=c}
+$("tclr").addEventListener("click",()=>{tree={};ls("tree",tree);drawTree()});
+/* BOSS */
+function drawBoss(){let st="";$("bout").innerHTML=E.B.map(b=>{const h=b.st!==st?`<div class="sec">${esc(b.st)}</div>`:"";st=b.st;
+ return h+`<div class="br"><h3>${esc(b.n)}</h3><div class="pool">${esc(b.t)}</div><div class="bs"><span>HP <b>${esc(b.hp)}</b></span><span>Броня <b>${esc(b.ar)}</b></span><span>Сопр. магии <b>${esc(b.mr)}</b></span></div><p style="margin:6px 0"><b>Позиция:</b> ${esc(b.pos)}</p>${b.mv.map(m=>`<div class="mv"><h4>${esc(m[0])}</h4><p>${esc(m[1])}</p><p class="do">→ ${esc(m[2])}</p></div>`).join("")}</div>`}).join("")+
+ `<div class="sec">Сложность</div><div class="br" style="overflow-x:auto"><table class="df"><tr><th>Ур.</th><th>Название</th><th>Атака врагов</th><th>HP врагов</th><th>Цена жизни</th><th>Особенности</th></tr>${E.DF.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`+
+ `<div class="sec">Жизни и спасение</div><div class="br">${E.LV.map(l=>`<p style="margin:4px 0">• ${esc(l)}</p>`).join("")}</div><p class="pool">Данные — midwaymadness.org (патч 7.42a), перевод мой.</p>`}
+/* FAV */
+function drawFav(){const D=window.RELD||[],S=window.SV;const fr=D.filter(d=>FAV.has("r:"+d.n));const fs=S?S.I.filter(i=>FAV.has("s:"+i.s)):[];
+ $("fout").innerHTML=(!FAV.size?'<p class="pool">Отмечай ★ реликвии и сувениры — они соберутся здесь.</p>':"")+
+ (fr.length?`<div class="sec">Реликвии</div>`+fr.map(d=>`<div class="mini">${im(relIc(d.n)||(window.EX&&E.IC[d.n]))}<div style="flex:1"><h3>${esc(d.n)} <span class="pr">${d.p.toLocaleString("ru")}</span></h3><p>Сборка: ${esc(d.r.join(" + ")||"нет данных")}</p>${d.s.length?`<p>${esc(d.s.join(" · "))}</p>`:""}</div><button class="st on" data-fav="r:${esc(d.n)}">★</button></div>`).join(""):"")+
+ (fs.length?`<div class="sec">Сувениры</div>`+fs.map(i=>`<div class="mini">${im(S.ic[i.a])}<div style="flex:1"><h3>${esc(i.n)}</h3><p>${esc(i.d)}</p></div><button class="st on" data-fav="s:${esc(i.s)}">★</button></div>`).join(""):(FAV.size&&!S?'<p class="pool">Загрузка сувениров…</p>':""))}
+window.drawView=v=>{if(!E)return;({hero:drawHero,craft:drawCraft,tree:drawTree,boss:drawBoss,fav:drawFav}[v]||(()=>{}))()};
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
