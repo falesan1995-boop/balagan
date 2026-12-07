@@ -27,7 +27,7 @@ h1{font:700 clamp(22px,4vw,34px)/1.1 Cinzel,serif;margin:0 0 4px;color:var(--gol
 .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
 .row select{font:14px "PT Sans";background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px}
 </style>
-<nav class="tabs"><button data-v="rel" class="on">Реликвии</button><button data-v="sv">Сувениры</button><button data-v="hero">Герои</button><button data-v="craft">Крафт</button><button data-v="tree">Древо</button><button data-v="boss">Боссы</button><button data-v="fav">★ Избранное</button></nav>
+<nav class="tabs"><button data-v="rel" class="on">Реликвии</button><button data-v="sv">Сувениры</button><button data-v="hero">Герои</button><button data-v="craft">Крафт</button><button data-v="tree">Древо</button><button data-v="boss">Боссы</button><button data-v="tier">Тир-лист</button><button data-v="aug">Улучшения</button><button data-v="party">Пати</button><button data-v="guide">Новичку</button><button data-v="fav">★ Избранное</button></nav>
 <div id="vRel">
 <div class="top">
 <h1>Реликвии «Балагана безумия»</h1>
@@ -134,6 +134,22 @@ table.df{width:100%;border-collapse:collapse;font-size:14px}table.df td,table.df
 <div id="vTree"><div class="wrap"><div class="sum">Очков: <b id="tsp">0</b> из <input id="tcap" type="number" min="0" max="200" value="80"><span id="tmsg"></span><button class="btn ghost" id="tclr" style="min-height:36px;padding:4px 10px">Сбросить</button></div>
 <p class="sub">Нажимай на шаги: ветка покупается по порядку. Всё дерево стоит 146 очков. Сброс в игре бесплатный.</p><div id="tout"></div><div class="sec">Итого бонусов</div><div id="ttot" class="br"></div></div></div>
 <div id="vBoss"><div class="wrap" id="bout"></div></div>
+<style>
+#vTier,#vAug,#vParty,#vGuide{display:none}
+.tb{display:inline-block;min-width:24px;text-align:center;border-radius:6px;color:#fff;font-weight:700;padding:0 6px}
+.tS{background:#8e44ad}
+.pros{font-size:14px;margin:4px 0}.pros b{color:#2e8b57}.cons b{color:var(--red)}
+.rk{font-size:13px;color:var(--mute)}
+.psel{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.psel select{font:15px "PT Sans";padding:8px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.cov{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.cov span{padding:4px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line)}.cov .ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.cov .no{background:var(--red);color:#fff;border-color:var(--red)}
+.gd ol,.gd ul{padding-left:20px;margin:6px 0}.gd li{margin:4px 0}
+</style>
+<div id="vTier"><div class="wrap" id="tierout"></div></div>
+<div id="vAug"><div class="wrap"><input id="aq" type="search" placeholder="Поиск: Laguna, урон, перезарядка, Таро…" autocomplete="off" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)">
+<div class="svf"><select id="ah"><option value="">Все герои</option></select><select id="ak"><option value="">Все типы</option></select></div><div class="row"><span id="acnt"></span></div><div id="aout"></div></div></div>
+<div id="vParty"><div class="wrap"><p class="sub">Выбери 4 героев пати — увидишь роли, кому какие реликвии выпадают и где будете мешать друг другу.</p><div class="psel" id="pp"></div><div id="pout"></div></div></div>
+<div id="vGuide"><div class="wrap gd" id="gout"></div></div>
 <div id="vFav"><div class="wrap" id="fout"></div></div>
 <p style="text-align:center;color:var(--mute);font-size:13px;padding:0 16px 30px">Данные — со скриншотов гайда в Steam. Где «нет данных» — на скрине не было видно.</p>
 <script>
@@ -215,7 +231,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let S=null,HN={};
 const star=k=>`<button class="st${(window.FAV||new Set()).has(k)?" on":""}" data-fav="${esc(k)}" aria-label="В избранное">★</button>`;
-const VS={rel:"vRel",sv:"vSv",hero:"vHero",craft:"vCraft",tree:"vTree",boss:"vBoss",fav:"vFav"};
+const VS={rel:"vRel",sv:"vSv",hero:"vHero",craft:"vCraft",tree:"vTree",boss:"vBoss",fav:"vFav",tier:"vTier",aug:"vAug",party:"vParty",guide:"vGuide"};
 const views=v=>{if(!VS[v])v="rel";for(const[k,id]of Object.entries(VS))$(id).style.display=k===v?"block":"none";for(const b of document.querySelectorAll(".tabs button"))b.classList.toggle("on",b.dataset.v===v);if(!S&&v!=="rel")load();window.curView=v;if(window.drawView)window.drawView(v);try{localStorage.setItem("tab",v)}catch(e){}};
 window.showSv=h=>{views("sv");const go=()=>{$("sh").value=h;draw()};S?go():setTimeout(go,600)};
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)views(b.dataset.v)});
@@ -301,6 +317,54 @@ function drawFav(){const D=window.RELD||[],S=window.SV;const fr=D.filter(d=>FAV.
  (fr.length?`<div class="sec">Реликвии</div>`+fr.map(d=>`<div class="mini">${im(relIc(d.n)||(window.EX&&E.IC[d.n]))}<div style="flex:1"><h3>${esc(d.n)} <span class="pr">${d.p.toLocaleString("ru")}</span></h3><p>Сборка: ${esc(d.r.join(" + ")||"нет данных")}</p>${d.s.length?`<p>${esc(d.s.join(" · "))}</p>`:""}</div><button class="st on" data-fav="r:${esc(d.n)}">★</button></div>`).join(""):"")+
  (fs.length?`<div class="sec">Сувениры</div>`+fs.map(i=>`<div class="mini">${im(S.ic[i.a])}<div style="flex:1"><h3>${esc(i.n)}</h3><p>${esc(i.d)}</p></div><button class="st on" data-fav="s:${esc(i.s)}">★</button></div>`).join(""):(FAV.size&&!S?'<p class="pool">Загрузка сувениров…</p>':""))}
 window.drawView=v=>{if(!E)return;({hero:drawHero,craft:drawCraft,tree:drawTree,boss:drawBoss,fav:drawFav}[v]||(()=>{}))()};
+}
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const im=src=>src?`<img alt="" src="${src}">`:`<span class="ph"></span>`;
+const RKN=["обычн.","необычн.","редк.","легенд.","eldritch","особая"];
+let MO=null,loading=false;
+const need=()=>{if(MO||loading)return;loading=true;fetch("more.json").then(r=>r.json()).then(j=>{MO=j;initMore();window.drawView&&window.drawView(window.curView)}).catch(()=>{loading=false})};
+function initMore(){const E=window.EX;const HS=MO.H.slice().sort((a,b)=>a[1].localeCompare(b[1]));
+ $("ah").innerHTML+=HS.map(h=>`<option value="${esc(h[0])}">${esc(h[1])}</option>`).join("");
+ $("ak").innerHTML+=Object.entries(MO.T.KIND).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+ let saved=[];try{saved=JSON.parse(localStorage.getItem("party")||"[]")}catch(e){}
+ $("pp").innerHTML=[0,1,2,3].map(i=>`<select data-p="${i}"><option value="">— герой ${i+1} —</option>${HS.map(h=>`<option value="${esc(h[0])}"${saved[i]===h[0]?" selected":""}>${esc(h[1])}</option>`).join("")}</select>`).join("");
+ $("aq").addEventListener("input",drawAug);$("ah").addEventListener("change",drawAug);$("ak").addEventListener("change",drawAug);
+ $("pp").addEventListener("change",()=>{try{localStorage.setItem("party",JSON.stringify([...$("pp").querySelectorAll("select")].map(s=>s.value)))}catch(e){}drawParty()})}
+const HN=()=>Object.fromEntries(MO.H.map(h=>[h[0],h[1]]));
+const svBy=n=>{const S=window.SV;return S?S.I.find(i=>i.n===n):null};
+function relFor(h){const E=window.EX;return E?Object.entries(E.R).filter(([n,r])=>r.h.includes(h)):[]}
+function drawTier(){const T=MO.T,N=HN();const order=["S","A","B","C"];let o=`<div class="br"><b>Тир-лист и ключевые сборки героев</b><p class="pool" style="margin:4px 0">${esc(T.TIP)}</p><div class="chipr">${T.PODIUM.map(([h,r],i)=>`<span class="mc">${im(MO.HI[h])}${["🥇","🥈","🥉"][i]} ${esc(N[h])} — ${esc(r)}</span>`).join("")}</div></div>`;
+ for(const t of order){const L=MO.BH.filter(b=>b.tier===t);if(!L.length)continue;o+=`<div class="sec"><span class="tb t${t}">${t}</span> ${esc(T.TIERL[t])}</div>`;
+  o+=L.map(b=>{const tr=T.BH[b.slug]||["","",""];const rel=relFor(b.id).filter(([n,r])=>r.tier==="A").map(([n])=>n);
+   return `<div class="br"><div class="mini" style="border:0;padding:0;margin:0;background:none">${im(MO.HI[b.id])}<div style="flex:1"><h3>${esc(N[b.id])} <span class="rk">${esc(T.WAVE[b.wave]||"")} · ${b.roles.map(r=>esc(T.ROLE[r])).join(", ")}</span></h3><p>${esc(tr[0])}</p></div></div>
+   <p class="pros"><b>+</b> ${esc(tr[1])}</p><p class="pros cons"><b>−</b> ${esc(tr[2])}</p>
+   <div class="rk" style="margin-top:6px">Ключевые сувениры:</div><div class="chipr">${b.items.map(n=>{const s=svBy(n);return `<span class="mc" data-sv="${esc(b.id)}">${im(s&&window.SV.ic[s.a])}${esc(n)}</span>`}).join("")}</div>
+   ${b.aug?`<div class="rk" style="margin-top:6px">Ключевое улучшение: <b style="color:var(--ink)">${esc(b.aug)}</b></div>`:""}
+   ${rel.length?`<div class="rk" style="margin-top:6px">Реликвии приоритета A для него:</div><div class="chipr">${rel.map(n=>`<span class="mc" data-rel="${esc(n)}">${im(window.EX.IC[n])}${esc(n)}</span>`).join("")}</div>`:""}</div>`}).join("")}
+ o+=`<div class="sec">Готовые составы</div>`+T.SQ.map(([n,badge,note,m])=>`<div class="br"><h3>${esc(n)} <span class="rk">${esc(badge)}</span></h3><div class="chipr">${m.map(([h,r])=>`<span class="mc">${im(MO.HI[h])}${esc(N[h])} — ${esc(r)}</span>`).join("")}</div><p style="font-size:14px">${esc(note)}</p></div>`).join("");
+ o+=`<p class="pool">Тир-лист — по данным midwaymadness.org, перевод мой. Живые сборки игроков с цифрами: <a href="https://midwaymadness.org/builds" style="color:var(--gold)">midwaymadness.org/builds</a> (на английском).</p>`;
+ $("tierout").innerHTML=o}
+$("tierout").addEventListener("click",e=>{const s=e.target.closest("[data-sv]"),r=e.target.closest("[data-rel]");if(s)window.showSv(s.dataset.sv);if(r){const q=$("q");q.value=r.dataset.rel;q.dispatchEvent(new Event("input"));document.querySelector('.tabs button[data-v="rel"]').click();scrollTo(0,0)}});
+function drawAug(){const q=$("aq").value.toLowerCase().split(/\s+/).filter(Boolean),h=$("ah").value,k=$("ak").value,N=HN();
+ const L=MO.A.filter(a=>(!h||a[2]===h)&&(k===""||String(a[1])===k)&&q.every(w=>(a[0]+" "+a[3]+" "+a[4]+" "+(N[a[2]]||"")+" "+a[5].map(m=>m[0]).join(" ")).toLowerCase().includes(w)));
+ $("acnt").textContent=`Найдено: ${L.length} из ${MO.A.length}`;
+ $("aout").innerHTML=L.slice(0,150).map(a=>`<div class="mini">${im(MO.AI[a[8]])}<div style="flex:1"><h3>${esc(a[0])}</h3><p class="rk">${a[2]?esc(N[a[2]]||a[2])+" · ":""}${esc(MO.T.KIND[a[1]])}</p><p>${esc(a[4])}</p>${a[5].map(m=>`<p class="rk">${esc(m[0])}: ${m[1].map((v,j)=>v==="—"?"":`${RKN[j]} ${esc(v)}`).filter(Boolean).join(" · ")}</p>`).join("")}</div></div>`).join("")+(L.length>150?'<p class="pool">Показаны первые 150 — уточни поиск или выбери героя.</p>':"")}
+function drawParty(){const E=window.EX,N=HN(),T=MO.T;const P=[...$("pp").querySelectorAll("select")].map(s=>s.value).filter(Boolean);
+ if(!P.length){$("pout").innerHTML='<p class="pool">Выбери хотя бы одного героя.</p>';return}
+ const BH=Object.fromEntries(MO.BH.map(b=>[b.id,b]));const roles=new Set(P.flatMap(h=>(BH[h]||{roles:[]}).roles));
+ let o=`<div class="sec">Роли</div><div class="cov">${Object.entries(T.ROLE).map(([k,v])=>`<span class="${roles.has(k)?"ok":"no"}">${roles.has(k)?"✓":"✗"} ${esc(v)}</span>`).join("")}</div>`;
+ if(roles.size<4)o+=`<p class="pool">Не закрыто: ${Object.entries(T.ROLE).filter(([k])=>!roles.has(k)).map(([,v])=>v).join(", ")}. Смотри вкладку «Тир-лист», кто это закрывает.</p>`;
+ o+=P.map(h=>{const b=BH[h];return `<div class="mini">${im(MO.HI[h])}<div style="flex:1"><h3>${esc(N[h])} ${b?`<span class="tb t${b.tier}">${b.tier}</span>`:""}</h3><p class="rk">${b?b.roles.map(r=>esc(T.ROLE[r])).join(", "):""}</p></div></div>`}).join("");
+ const rel=Object.entries(E.R).map(([n,r])=>[n,r,P.filter(h=>r.h.includes(h))]).filter(x=>x[2].length).sort((a,b)=>b[2].length-a[2].length||a[1].tier.localeCompare(b[1].tier));
+ o+=`<div class="sec">Реликвии пати</div><p class="pool">Реликвия выпадает только героям из её пула. Если она есть у нескольких — договоритесь, кто её собирает.</p>`;
+ o+=rel.map(([n,r,hs])=>`<div class="mini" data-rel="${esc(n)}" style="cursor:pointer">${im(E.IC[n])}<div style="flex:1"><h3>${esc(n)} <span class="tb t${r.tier}">${r.tier}</span></h3><p>${hs.length>1?"⚠ Делят: ":"Только у: "}${hs.map(h=>esc(N[h])).join(", ")}</p></div></div>`).join("");
+ $("pout").innerHTML=o}
+$("pout").addEventListener("click",e=>{const r=e.target.closest("[data-rel]");if(!r)return;const q=$("q");q.value=r.dataset.rel;q.dispatchEvent(new Event("input"));document.querySelector('.tabs button[data-v="rel"]').click();scrollTo(0,0)});
+function drawGuide(){$("gout").innerHTML=`<div class="br"><b>Гайд для новичка по «Балагану безумия»</b><p class="pool" style="margin:4px 0">По материалам midwaymadness.org (патч 7.42a), коротко и на русском. Подробнее про боссов — во вкладке «Боссы», про очки — во вкладке «Древо».</p></div>`+MO.T.GUIDE.map(([h,L],i)=>`<div class="br"><h3>${i+1}. ${esc(h)}</h3><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+const prev=window.drawView;window.drawView=v=>{if(["tier","aug","party","guide"].includes(v)){if(!MO){need();return}if(!window.EX)return;({tier:drawTier,aug:drawAug,party:drawParty,guide:drawGuide})[v]()}else prev&&prev(v)};
+if(["tier","aug","party","guide"].includes(window.curView))need();
 }
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
