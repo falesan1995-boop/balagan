@@ -310,7 +310,7 @@ $("tclr").addEventListener("click",()=>{tree={};ls("tree",tree);drawTree()});
 function drawBoss(){let st="";$("bout").innerHTML=E.B.map(b=>{const h=b.st!==st?`<div class="sec">${esc(b.st)}</div>`:"";st=b.st;
  return h+`<div class="br"><h3>${esc(b.n)}</h3><div class="pool">${esc(b.t)}</div><div class="bs"><span>HP <b>${esc(b.hp)}</b></span><span>Броня <b>${esc(b.ar)}</b></span><span>Сопр. магии <b>${esc(b.mr)}</b></span></div><p style="margin:6px 0"><b>Позиция:</b> ${esc(b.pos)}</p>${b.mv.map(m=>`<div class="mv"><h4>${esc(m[0])}</h4><p>${esc(m[1])}</p><p class="do">→ ${esc(m[2])}</p></div>`).join("")}</div>`}).join("")+
  `<div class="sec">Сложность</div><div class="br" style="overflow-x:auto"><table class="df"><tr><th>Ур.</th><th>Название</th><th>Атака врагов</th><th>HP врагов</th><th>Цена жизни</th><th>Особенности</th></tr>${E.DF.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`+
- `<div class="sec">Жизни и спасение</div><div class="br">${E.LV.map(l=>`<p style="margin:4px 0">• ${esc(l)}</p>`).join("")}</div><p class="pool">Данные — midwaymadness.org (патч 7.42a), перевод мой.</p>`}
+ `<div class="sec">Жизни и спасение</div><div class="br">${E.LV.map(l=>`<p style="margin:4px 0">• ${esc(l)}</p>`).join("")}</div><p class="pool">Данные — midwaymadness.org (патч 7.42b), перевод мой.</p>`}
 /* FAV */
 function drawFav(){const D=window.RELD||[],S=window.SV;const fr=D.filter(d=>FAV.has("r:"+d.n));const fs=S?S.I.filter(i=>FAV.has("s:"+i.s)):[];
  $("fout").innerHTML=(!FAV.size?'<p class="pool">Отмечай ★ реликвии и сувениры — они соберутся здесь.</p>':"")+
@@ -362,7 +362,7 @@ function drawParty(){const E=window.EX,N=HN(),T=MO.T;const P=[...$("pp").querySe
  o+=rel.map(([n,r,hs])=>`<div class="mini" data-rel="${esc(n)}" style="cursor:pointer">${im(E.IC[n])}<div style="flex:1"><h3>${esc(n)} <span class="tb t${r.tier}">${r.tier}</span></h3><p>${hs.length>1?"⚠ Делят: ":"Только у: "}${hs.map(h=>esc(N[h])).join(", ")}</p></div></div>`).join("");
  $("pout").innerHTML=o}
 $("pout").addEventListener("click",e=>{const r=e.target.closest("[data-rel]");if(!r)return;const q=$("q");q.value=r.dataset.rel;q.dispatchEvent(new Event("input"));document.querySelector('.tabs button[data-v="rel"]').click();scrollTo(0,0)});
-function drawGuide(){$("gout").innerHTML=`<div class="br"><b>Гайд для новичка по «Балагану безумия»</b><p class="pool" style="margin:4px 0">По материалам midwaymadness.org (патч 7.42a), коротко и на русском. Подробнее про боссов — во вкладке «Боссы», про очки — во вкладке «Древо».</p></div>`+MO.T.GUIDE.map(([h,L],i)=>`<div class="br"><h3>${i+1}. ${esc(h)}</h3><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+function drawGuide(){$("gout").innerHTML=`<div class="br"><b>Гайд для новичка по «Балагану безумия»</b><p class="pool" style="margin:4px 0">По материалам midwaymadness.org (патч 7.42b), коротко и на русском. Подробнее про боссов — во вкладке «Боссы», про очки — во вкладке «Древо».</p></div>`+MO.T.GUIDE.map(([h,L],i)=>`<div class="br"><h3>${i+1}. ${esc(h)}</h3><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
 const prev=window.drawView;window.drawView=v=>{if(["tier","aug","party","guide"].includes(v)){if(!MO){need();return}if(!window.EX)return;({tier:drawTier,aug:drawAug,party:drawParty,guide:drawGuide})[v]()}else prev&&prev(v)};
 if(["tier","aug","party","guide"].includes(window.curView))need();
 }
